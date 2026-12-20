@@ -1,61 +1,76 @@
+import os
+
 import numpy as np
 import pandas as pd
 import yfinance as yf
 import cvxpy as cp
 import matplotlib.pyplot as plt
 
-tickers = ["AAPL", "MSFT", "NVDA", "AMZN"]
-data = yf.download(tickers, start="2018-01-01", end="2024-01-01")["Adj Close"]
-returns = data.pct_change().dropna()
+TICKERS = ["AAPL", "MSFT", "NVDA", "AMZN"]
+START, END = "2018-01-01", "2024-01-01"
+TRADING_DAYS = 252
+HORIZON = 20          # VaR horizon in trading days
+SIMULATIONS = 10000
+os.makedirs("results", exist_ok=True)
 
-rolling_cov = returns.rolling(60).cov().dropna()
+# yfinance now adjusts prices by default, so "Close" is the adjusted close
+prices = yf.download(TICKERS, start=START, end=END, auto_adjust=True, progress=False)["Close"]
+prices = prices[TICKERS].dropna()
+returns = prices.pct_change().dropna()
 
 mu = returns.mean().values
 cov = returns.cov().values
-n = len(tickers)
+n = len(TICKERS)
 
+# Efficient frontier: maximise return - gamma * risk for a range of risk aversions
 w = cp.Variable(n)
 gamma = cp.Parameter(nonneg=True)
+prob = cp.Problem(cp.Maximize(mu @ w - gamma * cp.quad_form(w, cov)), [cp.sum(w) == 1, w >= 0])
 
-ret = mu @ w
-risk = cp.quad_form(w, cov)
-prob = cp.Problem(cp.Maximize(ret - gamma * risk), [cp.sum(w) == 1, w >= 0])
-
-gammas = np.logspace(-2, 3, 50)
-weights = []
-rets = []
-risks = []
-
-for g in gammas:
+frontier = []
+for g in np.logspace(-2, 3, 50):
     gamma.value = g
     prob.solve()
-    w_opt = w.value
-    weights.append(w_opt)
-    risks.append(np.sqrt(w_opt.T @ cov @ w_opt))
-    rets.append(mu @ w_opt)
+    w_opt = np.clip(w.value, 0, None)
+    w_opt = w_opt / w_opt.sum()
+    ann_ret = (mu @ w_opt) * TRADING_DAYS
+    ann_vol = np.sqrt(w_opt @ cov @ w_opt) * np.sqrt(TRADING_DAYS)
+    frontier.append((ann_vol, ann_ret, w_opt))
+
+vols = np.array([f[0] for f in frontier])
+rets = np.array([f[1] for f in frontier])
+
+# Pick the max-Sharpe portfolio on the frontier (risk-free rate assumed 0)
+best = int(np.argmax(rets / vols))
+w_best = frontier[best][2]
+
+# Monte Carlo VaR for the chosen portfolio over a 20-day horizon
+rng = np.random.default_rng(42)
+sims = rng.multivariate_normal(mu, cov, size=(SIMULATIONS, HORIZON))   # (sims, days, assets)
+port_daily = sims @ w_best                                             # (sims, days)
+horizon_returns = np.prod(1 + port_daily, axis=1) - 1
+var_95 = -np.percentile(horizon_returns, 5)
+
+weights = pd.Series(w_best, index=TICKERS).round(4)
+summary = pd.DataFrame({
+    "Metric": ["Expected annual return", "Annual volatility", "Sharpe ratio (rf = 0)", f"{HORIZON}-day 95% VaR"],
+    "Value": [rets[best], vols[best], rets[best] / vols[best], var_95],
+}).round(4)
+
+print("Max-Sharpe portfolio weights:")
+print(weights.to_string())
+print()
+print(summary.to_string(index=False))
+summary.to_csv("results/portfolio_optimizer.csv", index=False)
 
 plt.figure(figsize=(8, 5))
-plt.plot(risks, rets)
-plt.xlabel("Volatility")
-plt.ylabel("Return")
-plt.title("Efficient Frontier")
-plt.grid(True)
+plt.plot(vols, rets, label="Efficient frontier")
+plt.scatter(vols[best], rets[best], color="red", zorder=3, label="Max-Sharpe portfolio")
+plt.xlabel("Annual volatility")
+plt.ylabel("Expected annual return")
+plt.title("Efficient Frontier (AAPL, MSFT, NVDA, AMZN, 2018-2023)")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig("results/portfolio_frontier.png", dpi=120)
 plt.show()
-
-mean_vec = returns.mean().values
-cov_mat = returns.cov().values
-simulations = 10000
-horizon = 20
-sim_results = []
-
-for _ in range(simulations):
-    rand = np.random.multivariate_normal(mean_vec, cov_mat, horizon)
-    path = rand.mean(axis=1)
-    sim_results.append(path.sum())
-
-sim_results = np.array(sim_results)
-var_95 = np.percentile(sim_results, 5)
-
-print("Mean Returns:", mu)
-print("Optimal Weights (last frontier point):", weights[-1])
-print("Portfolio 95% VaR (Monte Carlo):", var_95)
