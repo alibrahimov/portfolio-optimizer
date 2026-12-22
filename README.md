@@ -1,4 +1,5 @@
 # Portfolio Optimizer: Efficient Frontier and Monte Carlo VaR
+![CI](https://github.com/alibrahimov/portfolio-optimizer/actions/workflows/ci.yml/badge.svg)
 
 ## Overview
 Builds a long-only mean-variance efficient frontier for four large-cap stocks (AAPL, MSFT, NVDA, AMZN, daily data 2018–2023), picks the portfolio with the highest Sharpe ratio and estimates its 20-day 95% Value at Risk by Monte Carlo simulation.
@@ -27,7 +28,9 @@ Builds a long-only mean-variance efficient frontier for four large-cap stocks (A
 
 ## How to Run
 ```bash
-pip install numpy pandas yfinance cvxpy matplotlib pytest
+git clone https://github.com/alibrahimov/portfolio-optimizer.git
+cd portfolio-optimizer
+pip install -r requirements.txt
 python portfolio_optimizer.py
 python -m pytest -q
 ```
