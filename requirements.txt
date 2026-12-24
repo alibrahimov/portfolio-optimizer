@@ -3,4 +3,5 @@ pandas
 yfinance
 cvxpy
 matplotlib
+scipy
 pytest

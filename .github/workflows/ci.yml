@@ -14,5 +14,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: python -m py_compile portfolio_optimizer.py
+      - run: python -m py_compile portfolio_optimizer.py walk_forward.py var_backtest.py
       - run: python -m pytest -q

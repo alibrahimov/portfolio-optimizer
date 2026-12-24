@@ -1,0 +1,11 @@
+Level,Method,Average VaR,Exceptions,Expected,Kupiec p-value,Christoffersen p-value,Worst 250 days
+95%,Normal,0.0316,189,175.5,0.3015,0.0006,34
+95%,Student-t,0.0301,204,175.5,0.0312,0.002,37
+95%,Historical,0.0301,206,175.5,0.0214,0.1549,32
+95%,EWMA normal,0.0323,172,175.5,0.7857,0.2215,22
+95%,Filtered historical,0.0308,195,175.5,0.1376,0.3278,26
+99%,Normal,0.0455,72,35.1,0.0,0.0189,17
+99%,Student-t,0.0506,60,35.1,0.0001,0.022,14
+99%,Historical,0.0503,55,35.1,0.0018,0.066,13
+99%,EWMA normal,0.0457,63,35.1,0.0,0.4515,10
+99%,Filtered historical,0.0496,51,35.1,0.0115,0.22,8

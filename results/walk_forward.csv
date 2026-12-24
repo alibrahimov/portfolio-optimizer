@@ -1,0 +1,13 @@
+Universe,Portfolio,Period,Annual return,Annual volatility,Sharpe ratio (rf = 0),Max drawdown
+4 tech stocks,Max Sharpe,2018-2023,0.3209,0.3548,0.9622,-0.4229
+4 tech stocks,Minimum variance,2018-2023,0.2547,0.2942,0.9188,-0.4112
+4 tech stocks,Equal weights,2018-2023,0.3296,0.3211,1.0486,-0.4197
+9 sector ETFs,Max Sharpe,2018-2023,0.106,0.2305,0.5527,-0.3333
+9 sector ETFs,Minimum variance,2018-2023,0.0719,0.1696,0.4947,-0.3352
+9 sector ETFs,Equal weights,2018-2023,0.109,0.1989,0.6203,-0.3677
+4 tech stocks,Max Sharpe,2013-2026,0.4086,0.3462,1.1624,-0.4229
+4 tech stocks,Minimum variance,2013-2026,0.2696,0.2454,1.0956,-0.4112
+4 tech stocks,Equal weights,2013-2026,0.341,0.2678,1.2302,-0.4197
+9 sector ETFs,Max Sharpe,2013-2026,0.1084,0.1822,0.6564,-0.3333
+9 sector ETFs,Minimum variance,2013-2026,0.0972,0.1376,0.7437,-0.3352
+9 sector ETFs,Equal weights,2013-2026,0.1276,0.1588,0.836,-0.3677
